@@ -1,6 +1,6 @@
 /*!
  * js/gn-ui.js — Ventana común y avisos de la Bóveda (BL-070 paso 5, TOP-1)
- * Versión: 1.1.0
+ * Versión: 1.1.1
  *
  * Avisos: reemplaza a window.toast con la MISMA forma de llamarlo, así ninguna de las llamadas
  * de hoy cambia: toast(tipo, texto, { ttl }) devuelve { close, el }, y toast.legacy(texto, tipo, ms).
@@ -21,11 +21,13 @@
  * 1.1.0 (TOP-3): las ventanas de siempre (.modal: Keys, Guías, conversor, selector de themes) toman la
  *   misma piel y la misma conducta: Escape cierra con su propio botón «Cerrar», Tab no se escapa, el foco
  *   entra al abrir y vuelve al que la abrió, cierre de 44 px y hoja desde abajo en el celular.
+ * 1.1.1 (BL-106 P1e, idea de Shiruna, su BL-121): en el celular (hasta 900 px) los avisos salen arriba de la
+ *   barra fija de abajo (js/sidebar-nav.js: 65 px más la zona segura) y ya no la tapan; antes salían a 12-16 px del borde.
  */
 (function (root) {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var DEFAULT_TTL = 3500, MIN_ERROR_TTL = 6000, MAX_TOASTS = 3, OUT_MS = 180;
   var LABEL = { info: 'Aviso', success: 'Listo', warn: 'Ojo', error: 'No se pudo' };
   var SVG = {
@@ -72,7 +74,8 @@
     '.gn-dlg__btn:hover{filter:brightness(1.12)}',
     '.gn-toast__x:focus-visible,.gn-dlg :is(button,input):focus-visible{outline:2px solid var(--acc-1,#A896FF);outline-offset:2px}',
     '@keyframes gnDlgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-    '@media (max-width:640px){#toasts.gn-ui{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}',
+    '@media (max-width:900px){#toasts.gn-ui{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}',
+    '@media (max-width:640px){#toasts.gn-ui{left:12px;right:12px;width:auto}',
     '.gn-toast__x{flex-basis:44px;width:44px;height:44px}',
     '.gn-dlg{align-items:flex-end;padding:0}.gn-dlg__box{width:100%;max-height:92vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}',
     '.gn-dlg__a{flex-direction:column-reverse}.gn-dlg__btn{width:100%}}',

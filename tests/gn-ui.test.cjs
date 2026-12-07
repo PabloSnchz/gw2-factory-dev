@@ -77,16 +77,16 @@ const tick = () => new Promise((r) => setImmediate(r));
 // ------------------------------------------------------------------ archivo
 test('archivo: presupuesto, versión, manifiesto con los gn-*, fuera de index.html, sin emojis ni almacenamiento', () => {
   assert.ok(Buffer.byteLength(SRC) <= 40 * 1024, Buffer.byteLength(SRC) + ' bytes');
-  assert.match(SRC, /\* Versión: 1\.1\.0\n/);
+  assert.match(SRC, /\* Versión: 1\.1\.1\n/);
   const { sb } = box();
-  assert.equal(sb.GNUI.version, '1.1.0');
+  assert.equal(sb.GNUI.version, '1.1.1');
   assert.doesNotMatch(SRC, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u, 'sin emojis');
   assert.doesNotMatch(SRC, /localStorage|sessionStorage|Storage\.|fetch\(/);
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(code, /(^|[^\w.])(window\.)?(alert|confirm|prompt)\s*\(\s*['"]/, 'no usa los diálogos del navegador');
   const man = JSON.parse(read('js/modules.json')).modules;
   const i = man.findIndex((m) => m.src === 'js/gn-ui.js');
-  assert.ok(i >= 0 && man[i].v === '1.1.0', 'en el manifiesto con su versión');
+  assert.ok(i >= 0 && man[i].v === '1.1.1', 'en el manifiesto con su versión');
   assert.ok(i === man.findIndex((m) => m.src === 'js/gn-shell.js') + 1, 'junto a los gn-*, antes de los módulos');
   assert.doesNotMatch(read('index.html'), /gn-ui\.js/);
   const MAX = Number((read('js/boot.js').match(/var MAX = (\d+);/) || [])[1]);
@@ -152,6 +152,23 @@ test('en los 19 themes los textos de avisos y ventana llegan a 4.5:1 sobre sus s
     }));
   });
   assert.deepEqual(fails, []);
+});
+
+// BL-106 P1e (idea de Shiruna, su BL-121): en el celular los avisos no tapan la barra de abajo.
+test('celular: los avisos salen arriba de la barra fija de abajo, sin taparla (BL-106 P1e)', () => {
+  const C = box().sb.GNUI._pure.CSS;
+  const m = C.match(/@media \(max-width:(\d+)px\)\{#toasts\.gn-ui\{bottom:calc\((\d+)px \+ env\(safe-area-inset-bottom,0px\)\)\}\}/);
+  assert.ok(m, 'regla propia para el celular');
+  const S = read('js/sidebar-nav.js');
+  const bar = S.match(/@media \(max-width:(\d+)px\)\{' \+\s*'#sideNavPanel,#sideAccountPanel\{display:none!important\}'/);
+  assert.ok(bar, 'la barra de abajo de la Sidebar');
+  assert.equal(Number(m[1]), Number(bar[1]), 'el mismo corte que la barra');
+  const pad = S.match(/#sbrTabs\{display:grid;[^]*?padding:(\d+)px 4px calc\((\d+)px \+ env/);
+  const tab = S.match(/#sbrTabs \.sbr-tab\{[^']*min-height:(\d+)px/);
+  assert.ok(pad && tab, 'medidas de la barra');
+  const alto = Number(pad[1]) + Number(tab[1]) + Number(pad[2]) + 1;
+  assert.ok(Number(m[2]) >= alto + 8, 'arriba de la barra (' + alto + ' px) con aire: ' + m[2]);
+  assert.doesNotMatch(C, /@media \(max-width:640px\)\{#toasts\.gn-ui\{[^}]*bottom/, 'el corte de 640 px ya no lo baja');
 });
 
 // ------------------------------------------------------------------ humo: avisos
