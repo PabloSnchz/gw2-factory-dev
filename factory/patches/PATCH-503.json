@@ -1,0 +1,80 @@
+{
+ "id": "PATCH-503",
+ "summary": "BL-106 P1e (idea de Shiruna, su BL-121): en el celular los avisos salen arriba de la barra fija de abajo y ya no la tapan. gn-ui 1.1.1.",
+ "files": [
+  {
+   "path": "js/gn-ui.js",
+   "base_sha": "052899906a94841a40add4ee672668a80e0a2cba",
+   "ops": [
+    {
+     "op": "replace",
+     "anchor": " * Versión: 1.1.0\n",
+     "text": " * Versión: 1.1.1\n"
+    },
+    {
+     "op": "insert_before",
+     "anchor": " */\n(function (root) {",
+     "text": " * 1.1.1 (BL-106 P1e, idea de Shiruna, su BL-121): en el celular (hasta 900 px) los avisos salen arriba de la\n *   barra fija de abajo (js/sidebar-nav.js: 65 px más la zona segura) y ya no la tapan; antes salían a 12-16 px del borde.\n"
+    },
+    {
+     "op": "replace",
+     "anchor": "var VERSION = '1.1.0';",
+     "text": "var VERSION = '1.1.1';"
+    },
+    {
+     "op": "replace",
+     "anchor": "    '@media (max-width:640px){#toasts.gn-ui{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}',\n",
+     "text": "    '@media (max-width:900px){#toasts.gn-ui{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}',\n    '@media (max-width:640px){#toasts.gn-ui{left:12px;right:12px;width:auto}',\n"
+    }
+   ]
+  },
+  {
+   "path": "js/modules.json",
+   "base_sha": "3247fca31aa46d97ee07f5db5c4e5bcae3e1974a",
+   "ops": [
+    {
+     "op": "replace",
+     "anchor": "{ \"src\": \"js/gn-ui.js\", \"v\": \"1.1.0\" }",
+     "text": "{ \"src\": \"js/gn-ui.js\", \"v\": \"1.1.1\" }"
+    }
+   ]
+  },
+  {
+   "path": "tests/gn-ui.test.cjs",
+   "base_sha": "459b77e4596066a20eac678775e1ec431011cca3",
+   "ops": [
+    {
+     "op": "replace",
+     "anchor": "assert.match(SRC, /\\* Versión: 1\\.1\\.0\\n/);",
+     "text": "assert.match(SRC, /\\* Versión: 1\\.1\\.1\\n/);"
+    },
+    {
+     "op": "replace",
+     "anchor": "assert.equal(sb.GNUI.version, '1.1.0');",
+     "text": "assert.equal(sb.GNUI.version, '1.1.1');"
+    },
+    {
+     "op": "replace",
+     "anchor": "man[i].v === '1.1.0'",
+     "text": "man[i].v === '1.1.1'"
+    },
+    {
+     "op": "insert_before",
+     "anchor": "// ------------------------------------------------------------------ humo: avisos\n",
+     "text": "// BL-106 P1e (idea de Shiruna, su BL-121): en el celular los avisos no tapan la barra de abajo.\ntest('celular: los avisos salen arriba de la barra fija de abajo, sin taparla (BL-106 P1e)', () => {\n  const C = box().sb.GNUI._pure.CSS;\n  const m = C.match(/@media \\(max-width:(\\d+)px\\)\\{#toasts\\.gn-ui\\{bottom:calc\\((\\d+)px \\+ env\\(safe-area-inset-bottom,0px\\)\\)\\}\\}/);\n  assert.ok(m, 'regla propia para el celular');\n  const S = read('js/sidebar-nav.js');\n  const bar = S.match(/@media \\(max-width:(\\d+)px\\)\\{' \\+\\s*'#sideNavPanel,#sideAccountPanel\\{display:none!important\\}'/);\n  assert.ok(bar, 'la barra de abajo de la Sidebar');\n  assert.equal(Number(m[1]), Number(bar[1]), 'el mismo corte que la barra');\n  const pad = S.match(/#sbrTabs\\{display:grid;[^]*?padding:(\\d+)px 4px calc\\((\\d+)px \\+ env/);\n  const tab = S.match(/#sbrTabs \\.sbr-tab\\{[^']*min-height:(\\d+)px/);\n  assert.ok(pad && tab, 'medidas de la barra');\n  const alto = Number(pad[1]) + Number(tab[1]) + Number(pad[2]) + 1;\n  assert.ok(Number(m[2]) >= alto + 8, 'arriba de la barra (' + alto + ' px) con aire: ' + m[2]);\n  assert.doesNotMatch(C, /@media \\(max-width:640px\\)\\{#toasts\\.gn-ui\\{[^}]*bottom/, 'el corte de 640 px ya no lo baja');\n});\n\n"
+    }
+   ]
+  },
+  {
+   "path": "ai-memory/status.md",
+   "base_sha": "8b19295909e01ad485dad63d1060754d709824ff",
+   "ops": [
+    {
+     "op": "replace",
+     "anchor": "Estado: ESPERANDO_VALIDACIÓN\nTarea actual: BL-106 «Traer lo bueno de Shiruna», lote P1 (Pablo dio el OK el 2026-11-28). HECHOS P1a",
+     "text": "Estado: ESPERANDO_VALIDACIÓN\nTarea actual: BL-106 «Traer lo bueno de Shiruna», lote P1 (Pablo dio el OK el 2026-11-28). HECHO P1e el 2026-12-07 (PATCH-503: gn-ui 1.1.1, su BL-121): en el celular los avisos salen arriba de la barra de abajo y ya no la tapan; validar en DEV con el celular o la ventana angosta (Cuentas → «Actualizar» muestra un aviso). Lo elegí revisando el informe de Shiruvana (local) contra mi código: BL-122 no aplica (se apoya en su BL-069; mis cabeceras ya van 2×2), BL-124 espera (converter-modal.js está a 556 B de los 48 KB y su cambio suma unos 2,4 KB: iría en un archivo aparte) y BL-125 espera (vive en su meta-extra.js, que no tengo; meta.js congelado). HECHOS P1a"
+    }
+   ]
+  }
+ ]
+}
